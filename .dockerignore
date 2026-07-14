@@ -1,0 +1,27 @@
+# Build artifacts
+/openai-glm
+glm-proxy
+glm-proxy-bin
+/bin/
+*.exe
+
+# Env / secrets
+.env
+*.local
+
+# Editor / OS
+.git
+.gitignore
+.DS_Store
+.idea/
+.vscode/
+*.md
+!README.md
+LICENSE
+.env.example
+
+# CI / release meta
+.github/
+.goreleaser.yaml
+Dockerfile
+.dockerignore

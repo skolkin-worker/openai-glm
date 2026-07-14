@@ -1,0 +1,75 @@
+# goreleaser config — builds cross-platform binaries and the GitHub release.
+# The multi-arch container image is built separately in the release workflow
+# (see .github/workflows/release.yml) using the standalone Dockerfile.
+version: 2
+
+project_name: openai-glm
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: openai-glm
+    main: .
+    binary: openai-glm
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}} -X main.commit={{.ShortCommit}} -X main.date={{.Date}}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - id: default
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- if eq .Os "darwin" }}Darwin
+      {{- else if eq .Os "linux" }}Linux
+      {{- else if eq .Os "windows" }}Windows
+      {{- end }}_
+      {{- .Arch }}
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - README.md
+      - LICENSE
+      - .env.example
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  use: github
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - "^refactor:"
+      - Merge pull request
+      - Merge branch
+
+release:
+  github:
+    owner: skolkin-worker
+    name: openai-glm
+  draft: false
+  prerelease: auto
+  name_template: "v{{.Version}}"

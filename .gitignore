@@ -1,0 +1,14 @@
+# binaries
+/openai-glm
+glm-proxy
+glm-proxy-bin
+/bin/
+
+# env / secrets
+.env
+*.local
+
+# editor / os
+.DS_Store
+.idea/
+.vscode/
